@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thời Khoá Biểu Cá Nhân</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --accent: #7c6af7;
+    --accent2: #f76a8c;
+    --accent3: #6af7c8;
+    --text: #e8e8f0;
+    --text-dim: #6b6b88;
+    --text-muted: #3d3d55;
+    --danger: #f76a6a;
+    --warning: #f7c46a;
+    --success: #6af7a0;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background ambient */
+  body::before {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    top: -200px; left: -200px;
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(247,106,140,0.08) 0%, transparent 70%);
+    bottom: -150px; right: -150px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    position: relative; z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .header-left .subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .datetime-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+  .datetime-chip .time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--accent3);
+    line-height: 1;
+  }
+  .datetime-chip .date {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .btn-add {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 40px;
+    padding: 12px 24px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,106,247,0.4); }
+
+  /* WEEK STRIP */
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .day-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-chip:hover { border-color: var(--accent); }
+  .day-chip.active {
+    background: linear-gradient(135deg, rgba(124,106,247,0.2), rgba(247,106,140,0.1));
+    border-color: var(--accent);
+  }
+  .day-chip .day-name {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'DM Mono', monospace;
+  }
+  .day-chip .day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .day-chip.active .day-num { color: var(--accent); }
+  .day-chip .dot-row {
+    display: flex; justify-content: center; gap: 3px; margin-top: 4px; min-height: 6px;
+  }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+
+  /* MAIN LAYOUT */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* TIMELINE */
+  .timeline-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+  .panel-sub { font-size: 12px; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+
+  .timeline-body { padding: 16px; }
+
+  .time-slot {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 0;
+    margin-bottom: 0;
+  }
+  .slot-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-top: 12px;
+    text-align: right;
+    padding-right: 12px;
+  }
+  .slot-content {
+    border-left: 1px solid var(--border);
+    padding: 0 0 0 12px;
+    min-height: 44px;
+    position: relative;
+  }
+  .slot-content::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 16px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .slot-content.has-event::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(124,106,247,0.6);
+  }
+
+  .event-card {
+    margin: 6px 0;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+  }
+  .event-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+  .event-card:hover { transform: translateX(3px); }
+  .event-card .ev-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .event-card .ev-meta {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    display: flex; gap: 10px; align-items: center;
+    opacity: 0.7;
+  }
+  .event-card .ev-actions {
+    position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    display: flex; gap: 6px;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .event-card:hover .ev-actions { opacity: 1; }
+  .ev-btn {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .ev-btn:hover { color: var(--text); border-color: var(--accent); }
+  .ev-btn.del:hover { color: var(--danger); border-color: var(--danger); }
+
+  /* Color categories */
+  .cat-work   { background: rgba(124,106,247,0.12); border-color: rgba(124,106,247,0.2); }
+  .cat-work::before { background: var(--accent); }
+  .cat-work .ev-title { color: #a89ef7; }
+
+  .cat-personal { background: rgba(247,106,140,0.12); border-color: rgba(247,106,140,0.2); }
+  .cat-personal::before { background: var(--accent2); }
+  .cat-personal .ev-title { color: #f79ab5; }
+
+  .cat-health { background: rgba(106,247,200,0.10); border-color: rgba(106,247,200,0.2); }
+  .cat-health::before { background: var(--accent3); }
+  .cat-health .ev-title { color: #7af7d5; }
+
+  .cat-study { background: rgba(247,196,106,0.10); border-color: rgba(247,196,106,0.2); }
+  .cat-study::before { background: var(--warning); }
+  .cat-study .ev-title { color: #f7d08a; }
+
+  /* SIDE PANEL */
+  .side-col { display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-body { padding: 16px; }
+
+  /* Upcoming */
+  .upcoming-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .upcoming-item:last-child { border-bottom: none; }
+  .up-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    min-width: 38px;
+    padding-top: 2px;
+  }
+  .up-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .up-info .up-title { font-size: 13px; font-weight: 500; }
+  .up-info .up-cat { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+
+  /* Countdown */
+  .countdown-box {
+    background: linear-gradient(135deg, rgba(124,106,247,0.15), rgba(247,106,140,0.1));
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .countdown-box:last-child { margin-bottom: 0; }
+  .cd-label { font-size: 11px; color: var(--text-dim); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+  .cd-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .cd-timer {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+  .cd-progress {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .cd-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 1s linear;
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+
+  /* MODAL */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .overlay.open .modal { transform: none; }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { color: var(--danger); border-color: var(--danger); }
+
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+  .field input, .field select, .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+  }
+  .field select { cursor: pointer; }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .cat-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cat-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+    opacity: 0.5;
+  }
+  .cat-chip.sel { opacity: 1; }
+  .cat-chip[data-cat="work"]     { background: rgba(124,106,247,0.2); border-color: var(--accent); color: #a89ef7; }
+  .cat-chip[data-cat="personal"] { background: rgba(247,106,140,0.2); border-color: var(--accent2); color: #f79ab5; }
+  .cat-chip[data-cat="health"]   { background: rgba(106,247,200,0.2); border-color: var(--accent3); color: #7af7d5; }
+  .cat-chip[data-cat="study"]    { background: rgba(247,196,106,0.2); border-color: var(--warning); color: #f7d08a; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+  .btn-cancel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 10px 20px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: var(--text-dim); }
+  .btn-save {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 40px;
+    padding: 10px 24px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,106,247,0.4); }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    min-width: 260px;
+    max-width: 320px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.removing { animation: slideOut 0.3s ease forwards; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(60px) scale(0.9); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes slideOut {
+    to   { opacity: 0; transform: translateX(60px) scale(0.9); }
+  }
+  .toast-icon { font-size: 18px; flex-shrink: 0; }
+  .toast-text .toast-title { font-size: 13px; font-weight: 600; }
+  .toast-text .toast-body  { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .toast.notif { border-left: 3px solid var(--accent); }
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.warning { border-left: 3px solid var(--warning); }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty p { font-size: 13px; }
+
+  /* Notif badge */
+  .notif-badge {
+    background: var(--accent2);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+    position: absolute;
+    top: -6px; right: -6px;
+  }
+
+  .selected-day-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MODAL -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitleText">THÊM LỊCH MỚI</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Tiêu đề sự kiện</label>
+        <input type="text" id="evTitle" placeholder="Ví dụ: Họp nhóm dự án..." />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Ngày</label>
+          <input type="date" id="evDate" />
+        </div>
+        <div class="field">
+          <label>Giờ bắt đầu</label>
+          <input type="time" id="evTime" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Giờ kết thúc</label>
+        <input type="time" id="evEnd" />
+      </div>
+      <div class="field">
+        <label>Danh mục</label>
+        <div class="cat-chips">
+          <div class="cat-chip sel" data-cat="work">💼 Công việc</div>
+          <div class="cat-chip" data-cat="personal">🏠 Cá nhân</div>
+          <div class="cat-chip" data-cat="health">❤️ Sức khỏe</div>
+          <div class="cat-chip" data-cat="study">📚 Học tập</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nhắc nhở trước</label>
+        <select id="evRemind">
+          <option value="0">Không nhắc</option>
+          <option value="5">5 phút</option>
+          <option value="10" selected>10 phút</option>
+          <option value="15">15 phút</option>
+          <option value="30">30 phút</option>
+          <option value="60">1 giờ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <textarea id="evNote" placeholder="Thêm ghi chú..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+      <button class="btn-save" onclick="saveEvent()">✓ Lưu lịch</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>PLANNER</h1>
+      <div class="subtitle">// thời khoá biểu cá nhân</div>
+    </div>
+    <div class="datetime-chip">
+      <div class="time" id="liveTime">00:00:00</div>
+      <div class="date" id="liveDate">...</div>
+    </div>
+    <button class="btn-add" onclick="openModal()">
+      <span style="font-size:18px">+</span> Thêm lịch
+    </button>
+  </div>
+
+  <!-- WEEK STRIP -->
+  <div class="week-strip" id="weekStrip"></div>
+
+  <!-- MAIN -->
+  <div class="main-grid">
+    <!-- Timeline -->
+    <div class="timeline-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">TIMELINE</div>
+          <div class="panel-sub" id="selectedDayLabel">Đang chọn: Hôm nay</div>
+        </div>
+        <span class="selected-day-label" id="selectedDayFull"></span>
+      </div>
+      <div class="timeline-body" id="timelineBody"></div>
+    </div>
+
+    <!-- Side -->
+    <div class="side-col">
+      <!-- Stats -->
+      <div class="card">
+        <div class="panel-header">
+          <div class="panel-title">THỐNG KÊ</div>
+        </div>
+        <div class="card-body">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="statToday" style="color:var(--accent)">0</div>
+              <div class="stat-label">Hôm nay</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statWeek" style="color:var(--accent2)">0</div>
+              <div class="stat-label">Tuần này</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statTotal" style="color:var(--accent3)">0</div>
+              <div class="stat-label">Tổng sự kiện</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statUpcoming" style="color:var(--warning)">0</div>
+              <div class="stat-label">Sắp tới</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="card">
+        <div class="panel-header">
+          <div class="panel-title">SẮP TỚI</div>
+          <div class="panel-sub">Trong 48 giờ</div>
+        </div>
+        <div class="card-body" id="upcomingList">
+          <div class="empty"><div class="empty-icon">🗓️</div><p>Không có sự kiện sắp tới</p></div>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="card">
+        <div class="panel-header">
+          <div class="panel-title">ĐẾM NGƯỢC</div>
+          <div class="panel-sub">Sự kiện tiếp theo</div>
+        </div>
+        <div class="card-body" id="countdownBox">
+          <div class="empty"><div class="empty-icon">⏱️</div><p>Chưa có sự kiện</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ——— Data ———
+let events = JSON.parse(localStorage.getItem('planner_events') || '[]');
+let selectedDate = todayStr();
+let editingId = null;
+let selectedCat = 'work';
+
+const CAT_COLORS = {
+  work: '#7c6af7', personal: '#f76a8c', health: '#6af7c8', study: '#f7c46a'
+};
+const CAT_LABELS = {
+  work: '💼 Công việc', personal: '🏠 Cá nhân', health: '❤️ Sức khỏe', study: '📚 Học tập'
+};
+const DAY_NAMES = ['CN','T2','T3','T4','T5','T6','T7'];
+const MONTH_NAMES = ['Thg 1','Thg 2','Thg 3','Thg 4','Thg 5','Thg 6',
+                     'Thg 7','Thg 8','Thg 9','Thg 10','Thg 11','Thg 12'];
+
+function todayStr() {
+  return new Date().toISOString().slice(0,10);
+}
+function uid() {
+  return Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+}
+function save() {
+  localStorage.setItem('planner_events', JSON.stringify(events));
+}
+
+// ——— Clock ———
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('liveTime').textContent = `${h}:${m}:${s}`;
+  const dayName = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][now.getDay()];
+  document.getElementById('liveDate').textContent =
+    `${dayName}, ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ——— Week Strip ———
+function renderWeek() {
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML = '';
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const ds = d.toISOString().slice(0,10);
+    const evs = events.filter(e => e.date === ds);
+    const isToday = ds === todayStr();
+    const isSel = ds === selectedDate;
+
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (isSel ? ' active' : '');
+    chip.innerHTML = `
+      <div class="day-name">${DAY_NAMES[d.getDay()]}</div>
+      <div class="day-num">${d.getDate()}</div>
+      <div class="dot-row">${evs.slice(0,3).map(e => `<div class="dot" style="background:${CAT_COLORS[e.cat]}"></div>`).join('')}</div>
+    `;
+    if (isToday) chip.style.cssText += 'box-shadow: inset 0 0 0 1px rgba(106,247,200,0.3);';
+    chip.onclick = () => { selectedDate = ds; renderAll(); };
+    strip.appendChild(chip);
+  }
+}
+
+// ——— Timeline ———
+function renderTimeline() {
+  const body = document.getElementById('timelineBody');
+  const dayEvs = events.filter(e => e.date === selectedDate)
+    .sort((a,b) => a.time.localeCompare(b.time));
+
+  const d = new Date(selectedDate + 'T00:00:00');
+  const dayLabel = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d.getDay()];
+  document.getElementById('selectedDayLabel').textContent =
+    `${dayLabel}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+  document.getElementById('selectedDayFull').textContent =
+    selectedDate === todayStr() ? 'HÔM NAY' : '';
+
+  const HOURS = [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+
+  body.innerHTML = '';
+  HOURS.forEach(h => {
+    const hStr = String(h).padStart(2,'0') + ':00';
+    const hEvs = dayEvs.filter(e => e.time && parseInt(e.time.split(':')[0]) === h);
+
+    const slot = document.createElement('div');
+    slot.className = 'time-slot';
+    const content = document.createElement('div');
+    content.className = 'slot-content' + (hEvs.length ? ' has-event' : '');
+
+    hEvs.forEach(ev => {
+      const card = document.createElement('div');
+      card.className = `event-card cat-${ev.cat}`;
+      card.innerHTML = `
+        <div class="ev-title">${ev.title}</div>
+        <div class="ev-meta">
+          <span>⏰ ${ev.time}${ev.end ? ' – ' + ev.end : ''}</span>
+          <span>${CAT_LABELS[ev.cat]}</span>
+          ${ev.note ? '<span>📝</span>' : ''}
+        </div>
+        <div class="ev-actions">
+          <button class="ev-btn" onclick="editEvent('${ev.id}')">✏️</button>
+          <button class="ev-btn del" onclick="deleteEvent('${ev.id}')">🗑</button>
+        </div>
+      `;
+      content.appendChild(card);
+    });
+
+    slot.innerHTML = `<div class="slot-time">${hStr}</div>`;
+    slot.appendChild(content);
+    body.appendChild(slot);
+  });
+
+  if (!dayEvs.length) {
+    body.innerHTML += `<div class="empty"><div class="empty-icon">✨</div><p>Ngày rảnh rỗi — Thêm lịch mới thôi!</p></div>`;
+  }
+}
+
+// ——— Upcoming ———
+function renderUpcoming() {
+  const list = document.getElementById('upcomingList');
+  const now = new Date();
+  const limit = new Date(now.getTime() + 48 * 3600 * 1000);
+
+  const upcoming = events.filter(e => {
+    const dt = new Date(e.date + 'T' + (e.time || '00:00'));
+    return dt >= now && dt <= limit;
+  }).sort((a,b) => {
+    return new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time);
+  }).slice(0, 5);
+
+  if (!upcoming.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🗓️</div><p>Không có sự kiện trong 48 giờ tới</p></div>';
+    return;
+  }
+  list.innerHTML = upcoming.map(e => {
+    const dt = new Date(e.date + 'T' + (e.time || '00:00'));
+    const diffMs = dt - now;
+    const diffH = Math.floor(diffMs / 3600000);
+    const diffM = Math.floor((diffMs % 3600000) / 60000);
+    const until = diffH > 0 ? `${diffH}g ${diffM}p` : `${diffM} phút`;
+    return `<div class="upcoming-item">
+      <div class="up-time">${e.time || '?'}</div>
+      <div class="up-dot" style="background:${CAT_COLORS[e.cat]}"></div>
+      <div class="up-info">
+        <div class="up-title">${e.title}</div>
+        <div class="up-cat">còn ${until} · ${CAT_LABELS[e.cat]}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ——— Countdown ———
+function renderCountdown() {
+  const box = document.getElementById('countdownBox');
+  const now = new Date();
+  const next = events.filter(e => {
+    const dt = new Date(e.date + 'T' + (e.time || '00:00'));
+    return dt > now;
+  }).sort((a,b) => new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time));
+
+  if (!next.length) {
+    box.innerHTML = '<div class="empty"><div class="empty-icon">⏱️</div><p>Chưa có sự kiện sắp tới</p></div>';
+    return;
+  }
+
+  // Show top 2
+  box.innerHTML = next.slice(0,2).map(e => {
+    const dt = new Date(e.date + 'T' + (e.time || '00:00'));
+    const diff = dt - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const pct = Math.max(0, Math.min(100, 100 - diff / 864000));
+    return `<div class="countdown-box" style="border-color: rgba(${hexToRgb(CAT_COLORS[e.cat])},0.3)">
+      <div class="cd-label">tiếp theo</div>
+      <div class="cd-title">${e.title}</div>
+      <div class="cd-timer" id="cd_${e.id}">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</div>
+      <div class="cd-progress"><div class="cd-bar" style="width:${pct}%;background:linear-gradient(90deg,${CAT_COLORS[e.cat]},${CAT_COLORS[e.cat]}88)"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+// ——— Stats ———
+function renderStats() {
+  const now = new Date();
+  const today = todayStr();
+  const week = [];
+  for (let i=0; i<7; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - now.getDay() + i);
+    week.push(d.toISOString().slice(0,10));
+  }
+  document.getElementById('statToday').textContent = events.filter(e => e.date === today).length;
+  document.getElementById('statWeek').textContent = events.filter(e => week.includes(e.date)).length;
+  document.getElementById('statTotal').textContent = events.length;
+  const upcoming = events.filter(e => new Date(e.date+'T'+(e.time||'00:00')) > now).length;
+  document.getElementById('statUpcoming').textContent = upcoming;
+}
+
+// ——— Render All ———
+function renderAll() {
+  renderWeek();
+  renderTimeline();
+  renderUpcoming();
+  renderCountdown();
+  renderStats();
+}
+
+// ——— Modal ———
+function openModal(prefillDate) {
+  editingId = null;
+  document.getElementById('modalTitleText').textContent = 'THÊM LỊCH MỚI';
+  document.getElementById('evTitle').value = '';
+  document.getElementById('evDate').value = prefillDate || selectedDate;
+  document.getElementById('evTime').value = '';
+  document.getElementById('evEnd').value = '';
+  document.getElementById('evNote').value = '';
+  document.getElementById('evRemind').value = '10';
+  setSelectedCat('work');
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('evTitle').focus(), 200);
+}
+
+function editEvent(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  editingId = id;
+  document.getElementById('modalTitleText').textContent = 'CHỈNH SỬA LỊCH';
+  document.getElementById('evTitle').value = ev.title;
+  document.getElementById('evDate').value = ev.date;
+  document.getElementById('evTime').value = ev.time || '';
+  document.getElementById('evEnd').value = ev.end || '';
+  document.getElementById('evNote').value = ev.note || '';
+  document.getElementById('evRemind').value = ev.remind || '10';
+  setSelectedCat(ev.cat);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function setSelectedCat(cat) {
+  selectedCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => {
+    c.classList.toggle('sel', c.dataset.cat === cat);
+  });
+}
+document.querySelectorAll('.cat-chip').forEach(c => {
+  c.onclick = () => setSelectedCat(c.dataset.cat);
+});
+
+document.getElementById('modalOverlay').onclick = (e) => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+};
+
+function saveEvent() {
+  const title = document.getElementById('evTitle').value.trim();
+  if (!title) { showToast('⚠️', 'Thiếu thông tin', 'Vui lòng nhập tiêu đề sự kiện', 'warning'); return; }
+  const date = document.getElementById('evDate').value;
+  if (!date) { showToast('⚠️', 'Thiếu thông tin', 'Vui lòng chọn ngày', 'warning'); return; }
+
+  const ev = {
+    id: editingId || uid(),
+    title,
+    date,
+    time: document.getElementById('evTime').value,
+    end: document.getElementById('evEnd').value,
+    note: document.getElementById('evNote').value.trim(),
+    cat: selectedCat,
+    remind: document.getElementById('evRemind').value,
+    created: Date.now()
+  };
+
+  if (editingId) {
+    const idx = events.findIndex(e => e.id === editingId);
+    events[idx] = ev;
+    showToast('✅', 'Đã cập nhật', `"${title}" đã được chỉnh sửa`, 'success');
+  } else {
+    events.push(ev);
+    showToast('✅', 'Đã thêm lịch', `"${title}" vào ${date}`, 'success');
+  }
+
+  save();
+  closeModal();
+  renderAll();
+}
+
+function deleteEvent(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  if (!confirm(`Xóa sự kiện "${ev.title}"?`)) return;
+  events = events.filter(e => e.id !== id);
+  save();
+  renderAll();
+  showToast('🗑️', 'Đã xóa', `"${ev.title}" đã được xóa`, 'notif');
+}
+
+// ——— Toast ———
+function showToast(icon, title, body, type='notif') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<div class="toast-icon">${icon}</div><div class="toast-text"><div class="toast-title">${title}</div><div class="toast-body">${body}</div></div>`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('removing');
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
+}
+
+// ——— Reminder Checker ———
+let notifiedIds = new Set(JSON.parse(localStorage.getItem('planner_notified') || '[]'));
+
+function checkReminders() {
+  const now = new Date();
+  events.forEach(ev => {
+    if (!ev.time || !ev.remind || ev.remind === '0') return;
+    const evDt = new Date(ev.date + 'T' + ev.time);
+    const remindMs = parseInt(ev.remind) * 60000;
+    const diff = evDt - now;
+    const key = ev.id + '_' + ev.date;
+    if (diff > 0 && diff <= remindMs && !notifiedIds.has(key)) {
+      notifiedIds.add(key);
+      localStorage.setItem('planner_notified', JSON.stringify([...notifiedIds]));
+      const mins = Math.ceil(diff / 60000);
+      showToast('🔔', 'Nhắc nhở!', `"${ev.title}" bắt đầu sau ${mins} phút`, 'notif');
+      if (Notification.permission === 'granted') {
+        new Notification('📅 Nhắc lịch', {
+          body: `"${ev.title}" bắt đầu sau ${mins} phút`,
+          icon: '/favicon.ico'
+        });
+      }
+    }
+  });
+}
+
+// Request notification permission
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+// ——— Countdown Timer (live) ———
+function tickCountdown() {
+  const now = new Date();
+  const next = events.filter(e => {
+    const dt = new Date(e.date + 'T' + (e.time || '00:00'));
+    return dt > now;
+  }).sort((a,b) => new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time));
+
+  next.slice(0,2).forEach(e => {
+    const el = document.getElementById('cd_' + e.id);
+    if (!el) return;
+    const dt = new Date(e.date + 'T' + (e.time || '00:00'));
+    const diff = dt - now;
+    if (diff <= 0) { renderAll(); return; }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  });
+}
+
+// ——— Sample Events (first load) ———
+function addSampleEvents() {
+  const today = todayStr();
+  const d = new Date();
+  const tomorrow = new Date(d); tomorrow.setDate(d.getDate()+1);
+  const tmr = tomorrow.toISOString().slice(0,10);
+
+  const samples = [
+    { id: uid(), title: 'Họp team buổi sáng', date: today, time: '09:00', end: '10:00', cat: 'work', remind: '10', note: 'Chuẩn bị báo cáo Q4', created: Date.now() },
+    { id: uid(), title: 'Tập gym', date: today, time: '12:00', end: '13:00', cat: 'health', remind: '15', note: '', created: Date.now() },
+    { id: uid(), title: 'Review code dự án X', date: today, time: '14:00', end: '16:00', cat: 'work', remind: '10', note: 'Check pull request #42', created: Date.now() },
+    { id: uid(), title: 'Học khóa React Advanced', date: today, time: '20:00', end: '21:30', cat: 'study', remind: '5', note: 'Chương 7 - Custom Hooks', created: Date.now() },
+    { id: uid(), title: 'Ăn tối gia đình', date: today, time: '18:30', end: '19:30', cat: 'personal', remind: '15', note: '', created: Date.now() },
+    { id: uid(), title: 'Standup meeting', date: tmr, time: '09:30', end: '10:00', cat: 'work', remind: '10', note: '', created: Date.now() },
+    { id: uid(), title: 'Khám sức khỏe định kỳ', date: tmr, time: '14:00', end: '15:00', cat: 'health', remind: '60', note: 'Bệnh viện Chợ Rẫy', created: Date.now() },
+  ];
+  events = samples;
+  save();
+}
+
+// ——— Init ———
+if (!events.length) addSampleEvents();
+renderAll();
+setInterval(tickCountdown, 1000);
+setInterval(checkReminders, 30000);
+setInterval(renderUpcoming, 60000);
+checkReminders();
+</script>
+</body>
+</html>
